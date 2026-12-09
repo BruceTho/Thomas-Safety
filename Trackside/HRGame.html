@@ -317,12 +317,18 @@
         <div class="track-art">
           <svg viewBox="0 0 1000 590" role="img" aria-labelledby="track-svg-title track-svg-desc">
             <title id="track-svg-title">HR Game track with up to five teams, marked by week</title>
-            <desc id="track-svg-desc">A maximum field of five parallel team lanes with horse-head markers runs from week one to week fifteen. Each furlong is one week, and two to five teams may compete.</desc>
+            <desc id="track-svg-desc">A maximum field of five parallel team lanes with running-horse silhouettes in team colors runs from week one to week fifteen. Each furlong is one week, and two to five teams may compete.</desc>
             <defs>
               <pattern id="finishChecks" width="14" height="14" patternUnits="userSpaceOnUse">
                 <rect width="7" height="7" fill="#f7f5ef"/>
                 <rect x="7" y="7" width="7" height="7" fill="#f7f5ef"/>
               </pattern>
+              <filter id="horse-cutout" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.234 -.787 -.079 0 1.05"/>
+              </filter>
+              <mask id="horse-running-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" style="mask-type:luminance">
+                <image href="../Images/hr-game-horse-running.jpg" x="0" y="0" width="1" height="1" preserveAspectRatio="none" filter="url(#horse-cutout)"/>
+              </mask>
             </defs>
             <rect x="1" y="1" width="998" height="588" rx="22" fill="#14243a" stroke="#ffffff" stroke-opacity=".08"/>
             <text x="500" y="47" fill="#b6c2d0" font-size="14" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" letter-spacing="2">UP TO FIVE TEAMS · UP TO 10 EMPLOYEES EACH</text>
@@ -369,34 +375,24 @@
             <rect x="873" y="150" width="14" height="332" fill="url(#finishChecks)" opacity=".8"/>
             <path d="M880 150v332" stroke="#f7f5ef" stroke-width="2" stroke-dasharray="7 7"/>
             <g transform="translate(516 184)" aria-hidden="true">
-              <circle r="18" fill="#85dec0"/>
-              <path d="M-8 14C-12 8-11 1-8-4l-2-9q5 1 8 7c5-4 10-3 13 1l5-1 4 4-3 3-3 1c0 5-3 8-7 10l-1 5-4-1-1-6-4-2-5 6Z" fill="#101b2c"/>
-              <circle cx="10" cy="-3" r="1.4" fill="#f7f5ef"/>
-              <path d="m16 2 2 .5" stroke="#f7f5ef" stroke-width="1" stroke-linecap="round"/>
+              <rect x="-25" y="-17" width="50" height="34" rx="12" fill="#14243a" stroke="#85dec0" stroke-width="2.5"/>
+              <rect x="-23" y="-15" width="46" height="30" fill="#85dec0" mask="url(#horse-running-mask)"/>
             </g>
             <g transform="translate(600 250)" aria-hidden="true">
-              <circle r="18" fill="#f2bd52"/>
-              <path d="M-8 14C-12 8-11 1-8-4l-2-9q5 1 8 7c5-4 10-3 13 1l5-1 4 4-3 3-3 1c0 5-3 8-7 10l-1 5-4-1-1-6-4-2-5 6Z" fill="#101b2c"/>
-              <circle cx="10" cy="-3" r="1.4" fill="#f7f5ef"/>
-              <path d="m16 2 2 .5" stroke="#f7f5ef" stroke-width="1" stroke-linecap="round"/>
+              <rect x="-25" y="-17" width="50" height="34" rx="12" fill="#14243a" stroke="#f2bd52" stroke-width="2.5"/>
+              <rect x="-23" y="-15" width="46" height="30" fill="#f2bd52" mask="url(#horse-running-mask)"/>
             </g>
             <g transform="translate(556 316)" aria-hidden="true">
-              <circle r="18" fill="#ff927f"/>
-              <path d="M-8 14C-12 8-11 1-8-4l-2-9q5 1 8 7c5-4 10-3 13 1l5-1 4 4-3 3-3 1c0 5-3 8-7 10l-1 5-4-1-1-6-4-2-5 6Z" fill="#101b2c"/>
-              <circle cx="10" cy="-3" r="1.4" fill="#f7f5ef"/>
-              <path d="m16 2 2 .5" stroke="#f7f5ef" stroke-width="1" stroke-linecap="round"/>
+              <rect x="-25" y="-17" width="50" height="34" rx="12" fill="#14243a" stroke="#ff927f" stroke-width="2.5"/>
+              <rect x="-23" y="-15" width="46" height="30" fill="#ff927f" mask="url(#horse-running-mask)"/>
             </g>
             <g transform="translate(688 382)" aria-hidden="true">
-              <circle r="18" fill="#8ab8ff"/>
-              <path d="M-8 14C-12 8-11 1-8-4l-2-9q5 1 8 7c5-4 10-3 13 1l5-1 4 4-3 3-3 1c0 5-3 8-7 10l-1 5-4-1-1-6-4-2-5 6Z" fill="#101b2c"/>
-              <circle cx="10" cy="-3" r="1.4" fill="#f7f5ef"/>
-              <path d="m16 2 2 .5" stroke="#f7f5ef" stroke-width="1" stroke-linecap="round"/>
+              <rect x="-25" y="-17" width="50" height="34" rx="12" fill="#14243a" stroke="#8ab8ff" stroke-width="2.5"/>
+              <rect x="-23" y="-15" width="46" height="30" fill="#8ab8ff" mask="url(#horse-running-mask)"/>
             </g>
             <g transform="translate(644 448)" aria-hidden="true">
-              <circle r="18" fill="#c0a5ff"/>
-              <path d="M-8 14C-12 8-11 1-8-4l-2-9q5 1 8 7c5-4 10-3 13 1l5-1 4 4-3 3-3 1c0 5-3 8-7 10l-1 5-4-1-1-6-4-2-5 6Z" fill="#101b2c"/>
-              <circle cx="10" cy="-3" r="1.4" fill="#f7f5ef"/>
-              <path d="m16 2 2 .5" stroke="#f7f5ef" stroke-width="1" stroke-linecap="round"/>
+              <rect x="-25" y="-17" width="50" height="34" rx="12" fill="#14243a" stroke="#c0a5ff" stroke-width="2.5"/>
+              <rect x="-23" y="-15" width="46" height="30" fill="#c0a5ff" mask="url(#horse-running-mask)"/>
             </g>
             <path d="M396 490v9m0 0h484m0 0v-9" fill="none" stroke="#f2bd52" stroke-width="2"/>
             <text x="638" y="526" fill="#f2bd52" font-size="13" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" letter-spacing="1">CHOOSE FINISH WEEK 4–15 · EACH FURLONG = ONE WEEK</text>
