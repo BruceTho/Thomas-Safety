@@ -20,6 +20,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.02em;margin:0;text-wrap:balance}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+button:disabled,select:disabled,input:disabled,textarea:disabled{cursor:not-allowed;opacity:.65}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
   margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
@@ -155,7 +156,8 @@ function sampleState(){
   marks.forEach((ms,w)=>{s.f[w].done=true;ms.forEach(([t,k,type])=>{s.f[w].teams[t][k][type]=1})});
   s.client="Example Freight Co.";s.sample=true;return s;
 }
-let S=blankState(), tab="track", wk=0, dbDoc=null, loaded=false, saveMsg="", timer=null, confirmReset=false;
+const OFFLINE_EDITOR=location.protocol==="file:";
+let S=blankState(), tab="track", wk=0, loaded=false, saveMsg="", confirmReset=false;
 try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
 
 /* ---------- logic (mirrors the workbook formulas) ---------- */
@@ -173,23 +175,20 @@ function usedElsewhere(w){const m={};for(let t=0;t<NT;t++)for(let k=0;k<NS;k++){
 /* ---------- persistence ---------- */
 function setStatus(m){saveMsg=m;const e=document.getElementById("save");if(e)e.textContent=m}
 function changed(){
+  if(!OFFLINE_EDITOR)return;
   S.sample=false;
-  try{localStorage.setItem("tsi-race",JSON.stringify(S))}catch(e){}
-  if(!dbDoc){setStatus("Saved in this browser");return}
-  setStatus("Saving…");clearTimeout(timer);
-  timer=setTimeout(()=>{dbDoc.set({json:JSON.stringify(S)}).then(()=>setStatus("Saved"),()=>setStatus("Could not save to the shared store; kept in this browser"))},600);
+  try{localStorage.setItem("tsi-race",JSON.stringify(S));setStatus("Saved in this browser")}
+  catch(e){setStatus("Could not save in this browser")}
 }
 function adopt(raw){try{const d=JSON.parse(raw);if(d&&d.f&&d.f.length===NF){S=d;return true}}catch(e){}return false}
-async function boot(){
+function boot(){
   render();
-  let got=false;
-  try{
-    const db=await Promise.race([window.claude.use("db"),new Promise(r=>setTimeout(()=>r(null),10000))]);
-    if(db){dbDoc=db.doc("race/state");const snap=await dbDoc.get();if(snap.exists&&snap.data().json)got=adopt(snap.data().json)}
-  }catch(e){dbDoc=dbDoc||null}
-  if(!got){try{const r=localStorage.getItem("tsi-race");if(r)got=adopt(r)}catch(e){}}
+  let got=false,storageError=false;
+  try{const r=localStorage.getItem("tsi-race");if(r)got=adopt(r)}catch(e){storageError=true}
   if(!got)S=sampleState();
-  loaded=true;setStatus(got?(dbDoc?"Saved":"Saved in this browser"):"Example data");render();
+  loaded=true;
+  setStatus(got?"Saved in this browser":OFFLINE_EDITOR?(storageError?"Browser storage is unavailable":"Example data"):"Read-only public view");
+  render();
 }
 
 /* ---------- views ---------- */
@@ -202,9 +201,11 @@ function nav(){
 function render(){
   nav();
   const m=$("main");
-  const banner=S.sample&&loaded?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:"";
+  const notice=OFFLINE_EDITOR?"":`<div class="notice"><span><b>Read-only view.</b> To edit, open the local HTML file. Those changes stay in that browser and do not update this public page.</span></div>`;
+  const banner=S.sample&&loaded?(OFFLINE_EDITOR?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:`<div class="notice"><span><b>Example race.</b> Names and results below are sample data.</span></div>`):"";
   const body={track:viewTrack,furlong:viewFurlong,setup:viewSetup,help:viewHelp}[tab]();
-  m.innerHTML=banner+body+`<div class="status"><span id="save">${esc(saveMsg)}</span></div>`;
+  m.innerHTML=notice+banner+body+`<div class="status"><span id="save">${esc(saveMsg)}</span></div>`;
+  if(!OFFLINE_EDITOR)m.querySelectorAll("input,select,textarea,[data-act='fresh'],[data-act='paste'],[data-act='reset']").forEach(e=>{e.disabled=true});
   if(tab==="furlong")updateTotals();
 }
 function viewTrack(){
@@ -310,12 +311,14 @@ document.addEventListener("click",e=>{
   else act(b.dataset.act);
 });
 function act(a){
+  if(!OFFLINE_EDITOR&&a!=="csv")return;
   if(a==="fresh"){S=blankState();changed();setStatus(saveMsg);tab="setup";render()}
   else if(a==="paste"){const seen=new Set(),all=$("paste").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),v=all.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,NE);const dropped=all.length-v.length;S.emps=Array.from({length:NE},(_,i)=>v[i]||"");changed();render();if(dropped>0)empMsg(dropped+" repeated or extra name"+(dropped>1?"s were":" was")+" left out.")}
   else if(a==="reset"){if(!confirmReset){confirmReset=true;render();return}confirmReset=false;S=blankState();changed();render()}
   else if(a==="csv")exportCsv();
 }
 document.addEventListener("input",e=>{
+  if(!OFFLINE_EDITOR)return;
   const t=e.target;
   if(t.dataset.num){
     const [tm,k,f]=t.dataset.num.split(",");let v=parseInt(t.value,10);if(isNaN(v)||v<0)v=0;if(v>10)v=10;
@@ -330,6 +333,7 @@ document.addEventListener("input",e=>{
   else if(t.id==="co"){S.client=t.value;changed()}
 });
 document.addEventListener("change",e=>{
+  if(!OFFLINE_EDITOR)return;
   const t=e.target;
   if(t.dataset.emp!==undefined){if(t.getAttribute("aria-invalid")){const m=$("empmsg").textContent;t.value="";t.removeAttribute("aria-invalid");t.dispatchEvent(new Event("input",{bubbles:true}));empMsg(m)}return}
   if(t.dataset.role){const [tm,k]=t.dataset.role.split(",").map(Number);S.f[wk].teams[tm][k].r=t.value;changed();return}
