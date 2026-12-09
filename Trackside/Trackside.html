@@ -72,6 +72,25 @@ table.track{border-collapse:separate;border-spacing:0;width:100%;min-width:900px
 .place{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;width:84px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
 .legend .cell{display:inline-grid;width:26px;height:22px;margin:0 6px 0 0;font-size:12px;vertical-align:middle}.legend .cell svg{width:16px;height:16px}
+body.track-embed{padding:0}
+body.track-embed header.top{display:none}
+body.track-embed .wrap{max-width:none}
+body.track-embed main{padding:0;gap:0}
+body.track-embed .track-panel{padding:8px}
+body.track-embed .track-panel h2{font-size:20px;margin-bottom:4px}
+body.track-embed table.track{width:100%;min-width:0;table-layout:fixed}
+body.track-embed .track td.horse{min-width:0}
+body.track-embed .track th{font-size:10px;letter-spacing:0;padding:4px 1px}
+body.track-embed .track td{height:40px}
+body.track-embed .horse .nm{font-size:12px;gap:4px}
+body.track-embed .horse .nm i{width:7px;height:7px}
+body.track-embed .horse .msg{display:none}
+body.track-embed .cell{min-width:0;height:32px;margin:0 1px;font-size:12px}
+body.track-embed .cell svg.horse-marker{width:16px;height:11px}
+body.track-embed .tot{font-size:18px;width:auto}
+body.track-embed .cum{font-size:16px;width:auto}
+body.track-embed .place{font-size:11px;width:auto;letter-spacing:0}
+body.track-embed .legend{font-size:11px;gap:8px}
 
 /* Furlong entry */
 .weeks{display:flex;gap:6px;flex-wrap:wrap}
@@ -159,6 +178,7 @@ function sampleState(){
   s.client="Example Freight Co.";s.sample=true;return s;
 }
 const OFFLINE_EDITOR=location.protocol==="file:";
+const EMBED_TRACK=new URLSearchParams(location.search).get("embed")==="track";
 let S=blankState(), tab="track", wk=0, loaded=false, saveMsg="", confirmReset=false;
 try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
 
@@ -201,8 +221,13 @@ function nav(){
   
 }
 function render(){
-  nav();
   const m=$("main");
+  if(EMBED_TRACK){
+    document.body.classList.add("track-embed");
+    m.innerHTML=viewTrack(true);
+    return;
+  }
+  nav();
   const notice=OFFLINE_EDITOR?"":`<div class="notice"><span><b>Read-only view.</b> To edit, open the local HTML file. Those changes stay in that browser and do not update this public page.</span></div>`;
   const banner=S.sample&&loaded?(OFFLINE_EDITOR?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:`<div class="notice"><span><b>Example race.</b> Names and results below are sample data.</span></div>`):"";
   const body={track:viewTrack,furlong:viewFurlong,setup:viewSetup,help:viewHelp}[tab]();
@@ -210,8 +235,9 @@ function render(){
   if(!OFFLINE_EDITOR)m.querySelectorAll("input,select,textarea,[data-act='fresh'],[data-act='paste'],[data-act='reset']").forEach(e=>{e.disabled=true});
   if(tab==="furlong")updateTotals();
 }
-function viewTrack(){
+function viewTrack(embed=false){
   const r=ranks(), len=S.len;const official=S.f.slice(0,len).every(x=>x.done);
+  const trackWeeks=embed?len:NF;
   const horseAssets=`<svg class="track-assets" aria-hidden="true" focusable="false" width="0" height="0"><defs>
     <filter id="track-horse-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.234 -.787 -.079 0 1.05"/></filter>
     <mask id="track-horse-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" style="mask-type:luminance">
@@ -229,7 +255,7 @@ function viewTrack(){
   const order=[0,1,2,3,4];
   for(const t of order){
     let cells="";
-    for(let w=0;w<NF;w++){
+    for(let w=0;w<trackWeeks;w++){
       const off=w>=len?" off":"";
       if(!S.f[w].done)cells+=`<td><div class="cell${off}" title="Furlong ${w+1}: not complete">·</div></td>`;
       else if(won(w,t))cells+=`<td><div class="cell won${off}" title="Furlong ${w+1}: ${esc(msg(w,t)||"won")}"><svg class="horse-marker" viewBox="0 0 50 34" aria-hidden="true"><use href="#track-horse-running" style="color:${COLORS[t]}"/></svg></div></td>`;
@@ -239,11 +265,15 @@ function viewTrack(){
     const pl=r[t]?["","1st","2nd","3rd"][r[t]]||r[t]+"th":"";
     rows+=`<tr><td class="horse l"><div class="nm"><i style="background:${COLORS[t]}"></i>${esc(horseName(t))}</div><div class="msg">${esc(last||"In the gate")}</div></td>${cells}<td class="tot tabular">${wins(t)}</td><td class="cum tabular">${cum(t)}</td><td class="place">${pl}</td></tr>`;
   }
-  const heads=Array.from({length:NF},(_,w)=>`<th>${w+1}</th>`).join("");
-  return `${horseAssets}<section class="panel"><div class="wchead"><h2 class="wc">Winners circle${official?'<span class="official">Official Results</span>':""}</h2><div class="client${S.client?"":" empty"}">${S.client?esc(S.client):"Add the company name on Setup"}</div></div><div class="circle">${groups}</div></section>
-  <section class="panel"><h2>The track</h2>
-  <div class="scroll"><table class="track"><thead><tr><th class="l">Horse</th>${heads}<th>Won</th><th title="Running total of incidents and unexcused absences">Incidents + absences</th><th>Place</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="legend"><span><span class="cell won" style="color:var(--accent)"><svg class="horse-marker" viewBox="0 0 50 34" aria-hidden="true"><use href="#track-horse-running"/></svg></span>Furlong won, shown in the team's color (no incidents or unexcused absences)</span><span><span class="cell lost">2</span>Number of incidents + unexcused absences that week</span><span><span class="cell">·</span>Furlong not complete</span><span>Race length: ${len} furlongs</span></div></section>`;
+  const heads=Array.from({length:trackWeeks},(_,w)=>`<th>${w+1}</th>`).join("");
+  const colgroup=embed?`<colgroup><col style="width:84px">${Array.from({length:trackWeeks},()=>`<col style="width:18px">`).join("")}<col style="width:36px"><col style="width:46px"><col style="width:32px"></colgroup>`:"";
+  const tableWidth=embed?` style="min-width:${198+18*trackWeeks}px"`:"";
+  const trackLegend=embed?"":`<div class="legend"><span><span class="cell won" style="color:var(--accent)"><svg class="horse-marker" viewBox="0 0 50 34" aria-hidden="true"><use href="#track-horse-running"/></svg></span>Furlong won, shown in the team's color (no incidents or unexcused absences)</span><span><span class="cell lost">2</span>Number of incidents + unexcused absences that week</span><span><span class="cell">·</span>Furlong not complete</span><span>Race length: ${len} furlongs</span></div>`;
+  const trackPanel=`<section class="panel track-panel"><h2>The track</h2>
+  <div class="scroll"><table class="track"${tableWidth}>${colgroup}<thead><tr><th class="l">Horse</th>${heads}<th>Won</th><th title="Running total of incidents and unexcused absences">${embed?"Inc.":"Incidents + absences"}</th><th>Place</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${trackLegend}</section>`;
+  if(embed)return `${horseAssets}${trackPanel}`;
+  return `${horseAssets}<section class="panel"><div class="wchead"><h2 class="wc">Winners circle${official?'<span class="official">Official Results</span>':""}</h2><div class="client${S.client?"":" empty"}">${S.client?esc(S.client):"Add the company name on Setup"}</div></div><div class="circle">${groups}</div></section>${trackPanel}`;
 }
 function teamHTML(t){
   const w=wk, f=S.f[w], used=usedElsewhere(w);
