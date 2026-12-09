@@ -64,6 +64,8 @@ table.track{border-collapse:separate;border-spacing:0;width:100%;min-width:900px
 .horse .msg{font-size:12px;color:var(--muted);padding-left:20px;white-space:nowrap}
 .cell{display:grid;place-items:center;height:40px;margin:0 2px;border-radius:5px;font-family:var(--display);font-weight:700;font-size:16px;border:1px dashed var(--line);color:var(--muted)}
 .cell.won{border:1px solid var(--line);background:var(--surface)}.cell{min-width:38px}.cell svg{width:28px;height:28px}
+.cell svg.horse-marker{width:36px;height:24px}
+.legend .cell svg.horse-marker{width:24px;height:16px}
 .cell.lost{border:1px solid var(--bad);color:var(--bad)}
 .cell.off{opacity:.35}
 .cum{font-family:var(--display);font-size:26px;font-weight:700;width:96px}.track th{line-height:1.05}.tot{font-family:var(--display);font-size:30px;font-weight:700;width:70px}
@@ -210,6 +212,16 @@ function render(){
 }
 function viewTrack(){
   const r=ranks(), len=S.len;const official=S.f.slice(0,len).every(x=>x.done);
+  const horseAssets=`<svg class="track-assets" aria-hidden="true" focusable="false" width="0" height="0"><defs>
+    <filter id="track-horse-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.234 -.787 -.079 0 1.05"/></filter>
+    <mask id="track-horse-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" style="mask-type:luminance">
+      <image href="../Images/hr-game-horse-running.jpg" x="0" y="0" width="1" height="1" preserveAspectRatio="none" filter="url(#track-horse-cutout)"/>
+    </mask>
+    <symbol id="track-horse-running" viewBox="0 0 50 34">
+      <rect x="1" y="1" width="48" height="32" rx="11" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/>
+      <rect x="4" y="3" width="42" height="28" fill="currentColor" mask="url(#track-horse-mask)"/>
+    </symbol>
+  </defs></svg>`;
   const groups=[[1,"Win · 1st"],[2,"Place · 2nd"],[3,"Show · 3rd"]].map(([n,l])=>{
     const nm=[0,1,2,3,4].filter(t=>r[t]===n).map(horseName);
     return `<div class="medal ${n===1?"first":""}"><b>${l}</b><span>${nm.length?esc(nm.join(" / ")):"<span class='muted'>—</span>"}</span></div>`}).join("");
@@ -220,7 +232,7 @@ function viewTrack(){
     for(let w=0;w<NF;w++){
       const off=w>=len?" off":"";
       if(!S.f[w].done)cells+=`<td><div class="cell${off}" title="Furlong ${w+1}: not complete">·</div></td>`;
-      else if(won(w,t))cells+=`<td><div class="cell won${off}" style="color:${COLORS[t]}" title="Furlong ${w+1}: ${esc(msg(w,t)||"won")}"><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M21 22H7c.2-3.2 1.4-5.2 3-7.2-1.7.1-3.6-.4-5-1.8L2.5 11.5 3 9.7 8 4.6 8.4 2l2.4 1.5C16 3.6 20.5 8 21 14.5V22zM14.2 8.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></div></td>`;
+      else if(won(w,t))cells+=`<td><div class="cell won${off}" title="Furlong ${w+1}: ${esc(msg(w,t)||"won")}"><svg class="horse-marker" viewBox="0 0 50 34" aria-hidden="true"><use href="#track-horse-running" style="color:${COLORS[t]}"/></svg></div></td>`;
       else cells+=`<td><div class="cell lost${off}" title="Furlong ${w+1}: ${esc(msg(w,t)?msg(w,t)+" ":"")}(${total(w,t)})">${total(w,t)}</div></td>`;
     }
     let last="";for(let w=3;w>=0;w--)if(S.f[w].done){last=msg(w,t);break}
@@ -228,10 +240,10 @@ function viewTrack(){
     rows+=`<tr><td class="horse l"><div class="nm"><i style="background:${COLORS[t]}"></i>${esc(horseName(t))}</div><div class="msg">${esc(last||"In the gate")}</div></td>${cells}<td class="tot tabular">${wins(t)}</td><td class="cum tabular">${cum(t)}</td><td class="place">${pl}</td></tr>`;
   }
   const heads=Array.from({length:NF},(_,w)=>`<th>${w+1}</th>`).join("");
-  return `<section class="panel"><div class="wchead"><h2 class="wc">Winners circle${official?'<span class="official">Official Results</span>':""}</h2><div class="client${S.client?"":" empty"}">${S.client?esc(S.client):"Add the company name on Setup"}</div></div><div class="circle">${groups}</div></section>
+  return `${horseAssets}<section class="panel"><div class="wchead"><h2 class="wc">Winners circle${official?'<span class="official">Official Results</span>':""}</h2><div class="client${S.client?"":" empty"}">${S.client?esc(S.client):"Add the company name on Setup"}</div></div><div class="circle">${groups}</div></section>
   <section class="panel"><h2>The track</h2>
   <div class="scroll"><table class="track"><thead><tr><th class="l">Horse</th>${heads}<th>Won</th><th title="Running total of incidents and unexcused absences">Incidents + absences</th><th>Place</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="legend"><span><span class="cell won" style="color:var(--accent)"><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 22H7c.2-3.2 1.4-5.2 3-7.2-1.7.1-3.6-.4-5-1.8L2.5 11.5 3 9.7 8 4.6 8.4 2l2.4 1.5C16 3.6 20.5 8 21 14.5V22zM14.2 8.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></span>Furlong won, shown in the horse's color (no incidents or unexcused absences)</span><span><span class="cell lost">2</span>Number of incidents + unexcused absences that week</span><span><span class="cell">·</span>Furlong not complete</span><span>Race length: ${len} furlongs</span></div></section>`;
+  <div class="legend"><span><span class="cell won" style="color:var(--accent)"><svg class="horse-marker" viewBox="0 0 50 34" aria-hidden="true"><use href="#track-horse-running"/></svg></span>Furlong won, shown in the team's color (no incidents or unexcused absences)</span><span><span class="cell lost">2</span>Number of incidents + unexcused absences that week</span><span><span class="cell">·</span>Furlong not complete</span><span>Race length: ${len} furlongs</span></div></section>`;
 }
 function teamHTML(t){
   const w=wk, f=S.f[w], used=usedElsewhere(w);
