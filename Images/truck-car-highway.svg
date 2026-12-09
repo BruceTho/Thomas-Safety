@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 460" role="img" aria-labelledby="title description">
+  <title id="title">Truck and car sharing the highway safely</title>
+  <desc id="description">Side view of a truck and a car traveling to the right in separate, clearly marked highway lanes.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#b9dbe8"/>
+      <stop offset="1" stop-color="#edf0d8"/>
+    </linearGradient>
+    <linearGradient id="asphalt" x2="0" y2="1">
+      <stop stop-color="#566171"/>
+      <stop offset="1" stop-color="#303a49"/>
+    </linearGradient>
+    <linearGradient id="trailer" x2="0" y2="1">
+      <stop stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#cfd9e2"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="832" height="452" rx="26" fill="#111923"/>
+  <path d="M8 28Q8 8 28 8h784q20 0 20 20v182H8z" fill="url(#sky)"/>
+  <circle cx="699" cy="79" r="36" fill="#f3c96b"/>
+  <path d="m8 184 125-72 74 42 100-81 101 80 114-87 105 93 98-59 107 66v37H8z" fill="#7e9f87"/>
+  <path d="m8 190 135-45 87 35 104-59 104 61 119-52 113 55 81-39 81 36v28H8z" fill="#547d63"/>
+  <path d="M8 193h824v18H8z" fill="#b9a875"/>
+  <path d="M8 209h824v215H8z" fill="url(#asphalt)"/>
+  <path d="M8 221h824M8 411h824" fill="none" stroke="#f4f2dc" stroke-width="5"/>
+  <path d="M8 316h824" fill="none" stroke="#efcf72" stroke-width="5" stroke-dasharray="42 28"/>
+  <path d="M8 424h824v24H8z" fill="#46694d"/>
+  <path d="M64 205h74l-18 17H81zM684 205h74l-18 17h-39z" fill="#f4f2dc" opacity=".8"/>
+  <g aria-label="Car traveling in the upper lane">
+    <ellipse cx="626" cy="305" rx="96" ry="8" fill="#1d2730" opacity=".5"/>
+    <path d="M541 283v-16q0-9 10-13l23-9 21-26q6-7 17-7h51q11 0 18 9l24 28 19 9q7 3 7 11v14z" fill="#d7443e" stroke="#9e292d" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m586 251 16-21q3-4 9-4h22v25zM641 226h21q6 0 10 5l18 20h-49z" fill="#b8dce6"/>
+    <path d="M541 277h190v13H541z" fill="#b73336"/>
+    <path d="M548 266h12v13h-12zM718 265h9v13h-9z" fill="#fff0bd"/>
+    <path d="M565 289h35" stroke="#f28d76" stroke-width="3"/>
+    <circle cx="582" cy="292" r="18" fill="#202933"/>
+    <circle cx="582" cy="292" r="8" fill="#c6d0d5"/>
+    <circle cx="690" cy="292" r="18" fill="#202933"/>
+    <circle cx="690" cy="292" r="8" fill="#c6d0d5"/>
+  </g>
+  <g aria-label="Truck traveling in the lower lane">
+    <ellipse cx="385" cy="401" rx="151" ry="9" fill="#1d2730" opacity=".5"/>
+    <path d="M231 331h174v61H231z" fill="url(#trailer)" stroke="#8795a4" stroke-width="4"/>
+    <path d="M244 341h145v6H244z" fill="#6990b0"/>
+    <path d="M247 355h12v23h-12zM377 355h12v23h-12z" fill="#d7e1e9"/>
+    <path d="M405 342h67q11 0 17 10l17 25v8H402v-44z" fill="#3472a5" stroke="#234e76" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M436 347h30q5 0 8 5l12 26h-50z" fill="#b8dce6"/>
+    <path d="M404 384h100v10H404z" fill="#24527b"/>
+    <path d="M492 379h9v11h-9z" fill="#fff0bd"/>
+    <circle cx="272" cy="394" r="18" fill="#202933"/>
+    <circle cx="272" cy="394" r="8" fill="#c6d0d5"/>
+    <circle cx="377" cy="394" r="18" fill="#202933"/>
+    <circle cx="377" cy="394" r="8" fill="#c6d0d5"/>
+    <circle cx="449" cy="394" r="18" fill="#202933"/>
+    <circle cx="449" cy="394" r="8" fill="#c6d0d5"/>
+  </g>
+  <g fill="#f4f6fa" opacity=".85">
+    <path d="M765 264h29l-10-10 4-4 18 17-18 17-4-4 10-10h-29z"/>
+    <path d="M765 363h29l-10-10 4-4 18 17-18 17-4-4 10-10h-29z"/>
+  </g>
+  <rect x="28" y="28" width="288" height="38" rx="19" fill="#fff" opacity=".9"/>
+  <circle cx="51" cy="47" r="7" fill="#4a7f29"/>
+  <text x="69" y="53" fill="#203044" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Let's learn how to create space!</text>
+</svg>
