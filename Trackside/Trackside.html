@@ -228,7 +228,7 @@ function render(){
     return;
   }
   nav();
-  const notice="";
+  const notice=`<div class="notice"><span>This is a Read-Only Program for your review only. Reach out to TSI if you would like an active program demonstration.</span></div>`;
   const banner=S.sample&&loaded?(OFFLINE_EDITOR?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:`<div class="notice"><span><b>Example race.</b> Names and results below are sample data.</span></div>`):"";
   const body={track:viewTrack,furlong:viewFurlong,setup:viewSetup,help:viewHelp}[tab]();
   m.innerHTML=notice+banner+body+`<div class="status"><span id="save">${esc(saveMsg)}</span></div>`;
