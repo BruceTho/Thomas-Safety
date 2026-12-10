@@ -209,7 +209,7 @@ function boot(){
   try{const r=localStorage.getItem("tsi-race");if(r)got=adopt(r)}catch(e){storageError=true}
   if(!got)S=sampleState();
   loaded=true;
-  setStatus(got?"Saved in this browser":OFFLINE_EDITOR?(storageError?"Browser storage is unavailable":"Example data"):"Read-only public view");
+  setStatus(got?"Saved in this browser":OFFLINE_EDITOR?(storageError?"Browser storage is unavailable":"Example data"):"");
   render();
 }
 
@@ -228,7 +228,7 @@ function render(){
     return;
   }
   nav();
-  const notice=OFFLINE_EDITOR?"":`<div class="notice"><span><b>Read-only view.</b> To edit, open the local HTML file. Those changes stay in that browser and do not update this public page.</span></div>`;
+  const notice="";
   const banner=S.sample&&loaded?(OFFLINE_EDITOR?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:`<div class="notice"><span><b>Example race.</b> Names and results below are sample data.</span></div>`):"";
   const body={track:viewTrack,furlong:viewFurlong,setup:viewSetup,help:viewHelp}[tab]();
   m.innerHTML=notice+banner+body+`<div class="status"><span id="save">${esc(saveMsg)}</span></div>`;
