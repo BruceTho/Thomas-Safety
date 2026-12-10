@@ -369,7 +369,21 @@ document.addEventListener("input",e=>{
     const i=+t.dataset.emp,old=S.emps[i],nv=t.value.trim();
     if(nv&&S.emps.some((e,j)=>j!==i&&e.toLowerCase()===nv.toLowerCase())){t.setAttribute("aria-invalid","true");empMsg('"'+nv+'" is already on the list. Each name can be entered once. Add a last initial to tell two people apart.');return}
     t.removeAttribute("aria-invalid");empMsg("");S.emps[i]=nv;
-    if(old&&old!==nv)for(let w=0;w<NF;w++)for(let tm=0;tm<NT;tm++)for(let k=0;k<NS;k++)if(S.f[w].teams[tm][k].n===old)S.f[w].teams[tm][k].n=nv;
+    if(old&&old!==nv){
+      const effectiveNames=Array.from({length:NF},()=>Array.from({length:NT},()=>Array(NS).fill("")));
+      for(let w=0;w<NF;w++)for(let tm=0;tm<NT;tm++)for(let k=0;k<NS;k++){
+        for(let i=w;i>=0;i--){
+          const value=S.f[i].teams[tm][k].n;
+          if(value!==null&&value!==undefined){effectiveNames[w][tm][k]=value;break}
+        }
+      }
+      for(let w=0;w<NF;w++){
+        if(S.f[w].done)continue;
+        for(let tm=0;tm<NT;tm++)for(let k=0;k<NS;k++){
+          if(effectiveNames[w][tm][k]===old)S.f[w].teams[tm][k].n=nv;
+        }
+      }
+    }
     changed();
   }else if(t.dataset.horse!==undefined){S.horses[+t.dataset.horse]=t.value;changed()}
   else if(t.id==="co"){S.client=t.value;changed()}
@@ -379,7 +393,28 @@ document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.emp!==undefined){if(t.getAttribute("aria-invalid")){const m=$("empmsg").textContent;t.value="";t.removeAttribute("aria-invalid");t.dispatchEvent(new Event("input",{bubbles:true}));empMsg(m)}return}
   if(t.dataset.role){const [tm,k]=t.dataset.role.split(",").map(Number);S.f[wk].teams[tm][k].r=t.value;changed();return}
-  if(t.dataset.sel){const [tm,k]=t.dataset.sel.split(",").map(Number);S.f[wk].teams[tm][k].n=t.value==="__inh"?null:t.value;changed();render()}
+  if(t.dataset.sel){
+    const [tm,k]=t.dataset.sel.split(",").map(Number);
+    const slot=S.f[wk].teams[tm][k];
+    const previous=effName(wk,tm,k);
+    const replacement=t.value==="__inh"?null:t.value;
+    const futureEffective=[];
+    if(replacement!==null&&replacement!==""&&replacement!==previous){
+      for(let w=wk+1;w<NF;w++){
+        let effective=null;
+        for(let i=w;i>=0;i--){
+          const value=S.f[i].teams[tm][k].n;
+          if(value!==null&&value!==undefined&&value!==""){effective=value;break}
+        }
+        futureEffective.push([w,effective]);
+      }
+    }
+    slot.n=replacement;
+    for(const [w,effective] of futureEffective){
+      if(effective===previous)S.f[w].teams[tm][k].n=replacement;
+    }
+    changed();render();
+  }
   else if(t.id==="done"){S.f[wk].done=t.value==="yes";changed();render()}
   else if(t.id==="len"){S.len=+t.value;changed()}
 });
