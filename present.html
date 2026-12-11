@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thomas Safety Institute Presentation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #111923;
+      --panel: #172231;
+      --white: #f7f8fa;
+      --muted: #b8c2d0;
+      --blue: #4476c9;
+      --red: #ee0000;
+      --green: #4a7f29;
+      --gold: #e8ba55;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #080b10;
+      color: var(--white);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .deck {
+      position: relative;
+      height: 100%;
+      isolation: isolate;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, .38fr);
+      gap: clamp(24px, 4vw, 64px);
+      align-items: center;
+      padding: clamp(40px, 7vw, 100px);
+      background:
+        radial-gradient(circle at 78% 18%, rgba(68,118,201,.12), transparent 28%),
+        linear-gradient(135deg, #101923 0%, #0b1017 100%);
+    }
+    .slide.active { display: grid; }
+    .slide.center { grid-template-columns: 1fr; text-align: center; }
+    .slide-title {
+      position: absolute;
+      left: clamp(40px, 7vw, 100px);
+      top: clamp(28px, 4vw, 58px);
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(.72rem, 1.25vw, 1.05rem);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .content { min-width: 0; }
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(2.6rem, 6vw, 6.2rem);
+      line-height: .96;
+      letter-spacing: -.055em;
+    }
+    h2 {
+      margin: 0 0 24px;
+      font-size: clamp(2rem, 4.3vw, 4.7rem);
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+    h3 {
+      margin: 0 0 16px;
+      color: var(--gold);
+      font-size: clamp(1.2rem, 2vw, 2rem);
+    }
+    p, li { font-size: clamp(1rem, 1.55vw, 1.55rem); line-height: 1.45; }
+    p { margin: 0 0 16px; }
+    ul { margin: 0; padding-left: 1.1em; }
+    li { margin: 8px 0; }
+    .lead { max-width: 900px; color: var(--muted); font-size: clamp(1.15rem, 2vw, 2rem); }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 60px); }
+    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      min-height: 170px;
+      padding: clamp(18px, 2.5vw, 36px);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(23,34,49,.72);
+    }
+    .card h3 { margin-bottom: 10px; }
+    .card p, .card li { font-size: clamp(.92rem, 1.25vw, 1.28rem); }
+    .card.blue { border-top: 5px solid var(--blue); }
+    .card.red { border-top: 5px solid var(--red); }
+    .card.green { border-top: 5px solid var(--green); }
+    .visual {
+      width: 100%;
+      max-height: 66vh;
+      object-fit: contain;
+      border-radius: 18px;
+    }
+    .mike { border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 70px rgba(0,0,0,.38); }
+    .diamond { width: min(78%, 520px); display: block; margin: 20px auto 0; }
+    .stats { display: grid; gap: 14px; }
+    .stat {
+      padding: 16px 20px;
+      border-left: 4px solid var(--gold);
+      background: rgba(255,255,255,.035);
+    }
+    .stat strong { display: block; color: var(--gold); font-size: clamp(1.35rem, 2.2vw, 2.4rem); }
+    .stat span { color: var(--muted); }
+    .big-word {
+      display: block;
+      margin: 8px 0;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: .82;
+      letter-spacing: -.06em;
+    }
+    .accent-blue { color: var(--blue); }
+    .accent-red { color: var(--red); }
+    .accent-green { color: var(--green); }
+    .controls {
+      position: fixed;
+      z-index: 20;
+      right: 24px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .controls button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      background: rgba(8,11,16,.86);
+      color: #fff;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .controls button:hover { border-color: rgba(255,255,255,.45); }
+    .counter {
+      min-width: 64px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 760px) {
+      .slide {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 64px 24px 76px;
+        overflow-y: auto;
+      }
+      .slide-title { left: 24px; top: 24px; }
+      .slide .visual { max-height: 34vh; }
+      .split, .three { grid-template-columns: 1fr; }
+      .card { min-height: 0; }
+      .controls { right: 14px; bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Thomas Safety Institute presentation">
+    <section class="slide active" data-title="Introduction">
+      <div class="content">
+        <h2>Thomas Safety Institute</h2>
+        <p class="lead">35 years in the waste industry</p>
+        <div class="stats">
+          <div class="stat"><strong>25 years</strong><span>Managing hauling companies, landfills and transfer stations</span></div>
+          <div class="stat"><strong>Top 5</strong><span>Listed among America&apos;s most dangerous jobs</span></div>
+          <div class="stat"><strong>No fatalities</strong><span>No permanent, life-changing injuries</span></div>
+        </div>
+      </div>
+      <div class="content">
+        <h3>Why am I here?</h3>
+        <ul>
+          <li>Pass along safety tips learned along the way</li>
+          <li>Make you more focused while driving</li>
+          <li>Help you get home the same way you left</li>
+          <li>Change the way you drive</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Mike Rowe on Safety">
+      <div class="content">
+        <h2>Mike Rowe on Safety</h2>
+        <div class="split">
+          <div class="card"><h3>Host</h3><p>Dirty Jobs</p></div>
+          <div class="card"><h3>Narrator</h3><p>Deadliest Catch</p></div>
+        </div>
+        <p>He ranks <strong>safety third</strong> in his hierarchy.</p>
+      </div>
+      <img class="visual mike" src="Images/presentation/image3.jpeg" alt="Mike Rowe">
+    </section>
+
+    <section class="slide" data-title="Common Sense">
+      <div class="content">
+        <h2>#1 — Common Sense</h2>
+        <p>Don&apos;t put yourself in a position to get into an incident.</p>
+      </div>
+      <div class="card">
+        <h3>Always</h3>
+        <ul>
+          <li>Have an exit plan</li>
+          <li>Know your surroundings</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Attitude">
+      <div class="content">
+        <h2>#2 — Attitude</h2>
+        <h3>Why attitude?</h3>
+        <p>Let&apos;s review the common airbag.</p>
+        <p>Do modern safety features lull us into a false sense of security?</p>
+      </div>
+      <img class="visual" src="Images/presentation/image4.jpeg" alt="Vehicle safety systems and airbags">
+    </section>
+
+    <section class="slide" data-title="Attitude changes everything">
+      <div class="content">
+        <h2>What if airbags were replaced with…</h2>
+        <p>Spiked German helmets.</p>
+        <p>Would your attitude toward cautious driving improve?</p>
+        <h3>Attitude changes everything.</h3>
+      </div>
+      <img class="visual" src="Images/presentation/image5.jpeg" alt="Spiked German helmet">
+    </section>
+
+    <section class="slide center" data-title="Safety">
+      <div class="content">
+        <h2>#3 — Safety</h2>
+        <p class="lead">Safety is what remains when the other two have failed you.</p>
+      </div>
+    </section>
+
+    <section class="slide center" data-title="TSI Safety Diamond">
+      <div class="content">
+        <h2>The TSI Safety Diamond</h2>
+        <img class="diamond" src="Images/presentation/image7.png" alt="TSI Safety Diamond">
+      </div>
+    </section>
+
+    <section class="slide" data-title="Space">
+      <div class="content">
+        <span class="big-word accent-green">Space</span>
+        <h2>Continually creating space</h2>
+      </div>
+      <div class="card green">
+        <ul>
+          <li>Maintain following distance</li>
+          <li>Plan an escape</li>
+          <li>Watch your mirrors</li>
+          <li>Adjust your speed</li>
+          <li>Create space</li>
+          <li>Use care while parking</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Reverse">
+      <div class="content">
+        <span class="big-word accent-red">Reverse</span>
+        <h2>Parking safely</h2>
+      </div>
+      <div class="card red">
+        <ul>
+          <li>Back into a parking stall</li>
+          <li>Pull through when possible</li>
+          <li>Plan parking at home</li>
+          <li>Use your cameras</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Reverse">
+      <div class="content">
+        <h2>Reverse is costly</h2>
+        <p>More incidents happen in Reverse in relation to time spent in it.</p>
+        <ul>
+          <li>Overshoot a street or exit? Go around the block.</li>
+          <li>Miss an exit? Go to the next exit.</li>
+          <li>Question yourself whenever you pick Reverse.</li>
+        </ul>
+      </div>
+      <img class="visual" src="Images/presentation/image8.jpeg" alt="Reverse gear reminder sticker in a vehicle">
+    </section>
+
+    <section class="slide" data-title="Intersections">
+      <div class="content">
+        <span class="big-word accent-blue">Intersections</span>
+        <h2>Spell S-T-O-P</h2>
+        <p><strong>Slow down · Look left · Look right · Look left</strong></p>
+        <p>Wave em through.</p>
+      </div>
+      <div class="card blue">
+        <h3>Where does an intersection begin?</h3>
+        <ul>
+          <li>At a stop sign: at the sidewalk</li>
+          <li>At a stop light: don&apos;t be first to go</li>
+          <li>Watch for pedestrians, bikes, e-bikes and joggers</li>
+          <li>Rock and roll in your seat as you approach</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Distracted Driving">
+      <div class="content">
+        <span class="big-word accent-blue">Distracted</span>
+        <h2>Put the phone away</h2>
+      </div>
+      <div class="three">
+        <div class="card blue">
+          <h3>Before you move</h3>
+          <ul>
+            <li>Pull over</li>
+            <li>Enter GPS before leaving</li>
+            <li>Set CarPlay or Bluetooth</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <h3>Recognize it</h3>
+          <ul>
+            <li>Swerving out of lane</li>
+            <li>Looking down</li>
+            <li>Not moving on green</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <h3>Protect focus</h3>
+          <ul>
+            <li>Put your phone in a bag</li>
+            <li>Check the rearview mirror</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide center" data-title="Combining any of these">
+      <div class="content">
+        <h2>Combining any of these</h2>
+        <div class="three">
+          <div class="card green"><h3>Space</h3></div>
+          <div class="card red"><h3>Reverse</h3></div>
+          <div class="card blue"><h3>Intersections</h3></div>
+        </div>
+        <p class="lead">Distracted Driving</p>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Conclusion">
+      <div class="content">
+        <h2>How are you going to drive now?</h2>
+        <ul>
+          <li><strong>Intersections:</strong> Where does an intersection begin? Spell S-T-O-P.</li>
+          <li><strong>Distracted Driving:</strong> Pull over to use your phone. Very little is that important.</li>
+          <li><strong>Reverse:</strong> This gear causes more incidents in relation to time spent in it.</li>
+          <li><strong>Space:</strong> 90% of the time, you control the space around you. Adjust it.</li>
+        </ul>
+      </div>
+      <div class="content">
+        <span class="big-word accent-green">Now go</span>
+        <h2>Create your space.</h2>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls" aria-label="Presentation controls">
+    <button type="button" id="prev" aria-label="Previous slide">&#8592;</button>
+    <span class="counter" id="counter">1 / 14</span>
+    <button type="button" id="next" aria-label="Next slide">&#8594;</button>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const counter = document.getElementById("counter");
+    let current = 0;
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      document.title = `${slides[current].dataset.title} - Thomas Safety Institute`;
+    }
+
+    document.getElementById("prev").addEventListener("click", () => show(current - 1));
+    document.getElementById("next").addEventListener("click", () => show(current + 1));
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") show(current + 1);
+      if (event.key === "ArrowLeft" || event.key === "PageUp") show(current - 1);
+      if (event.key === "Home") show(0);
+      if (event.key === "End") show(slides.length - 1);
+    });
+  </script>
+</body>
+</html>
