@@ -98,8 +98,11 @@
   .company-line small{color:var(--muted);font-size:.78rem}
 
   @media (max-width:760px){
-    .nav ul{display:none}
-    .nav > .btn{padding:8px 14px;font-size:1rem}
+    .nav{height:auto;flex-wrap:wrap;justify-content:center;gap:8px;padding-top:12px;padding-bottom:12px}
+    .nav > a[aria-label]{display:none}
+    .nav ul{display:flex;flex:0 0 100%;flex-wrap:wrap;justify-content:center;gap:8px}
+    .nav ul a{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--red);color:#fff;font-size:1rem;font-weight:700}
+    .nav > .btn{padding:8px 12px;font-size:1rem}
     .two{grid-template-columns:1fr}
     .training-header{grid-template-columns:1fr;gap:24px}
     section{padding:56px 0}
