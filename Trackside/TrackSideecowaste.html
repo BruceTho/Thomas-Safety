@@ -177,7 +177,6 @@ function sampleState(){
   marks.forEach((ms,w)=>{s.f[w].done=true;ms.forEach(([t,k,type])=>{s.f[w].teams[t][k][type]=1})});
   s.client="Example Freight Co.";s.sample=true;return s;
 }
-const EDITOR_ENABLED=true;
 const EMBED_TRACK=new URLSearchParams(location.search).get("embed")==="track";
 let S=blankState(), tab="track", wk=0, loaded=false, saveMsg="", confirmReset=false;
 try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
@@ -197,8 +196,10 @@ function usedElsewhere(w){const m={};for(let t=0;t<NT;t++)for(let k=0;k<NS;k++){
 /* ---------- persistence ---------- */
 function setStatus(m){saveMsg=m;const e=document.getElementById("save");if(e)e.textContent=m}
 function changed(){
-  if(!EDITOR_ENABLED)return;
   S.sample=false;
+  saveChanges();
+}
+function saveChanges(){
   try{localStorage.setItem("tsi-race",JSON.stringify(S));setStatus("Saved in this browser")}
   catch(e){setStatus("Could not save in this browser")}
 }
@@ -209,7 +210,7 @@ function boot(){
   try{const r=localStorage.getItem("tsi-race");if(r)got=adopt(r)}catch(e){storageError=true}
   if(!got)S=sampleState();
   loaded=true;
-  setStatus(got?"Saved in this browser":EDITOR_ENABLED?(storageError?"Browser storage is unavailable":"Example data"):"Read-only public view");
+  setStatus(got?"Saved in this browser":storageError?"Browser storage is unavailable":"Example data");
   render();
 }
 
@@ -228,10 +229,11 @@ function render(){
     return;
   }
   nav();
-  const notice=`<div class="notice"><span><b>Editable view.</b> Changes are saved in this browser and remain private to this device/browser.</span></div>`;
-  const banner=S.sample&&loaded?(EDITOR_ENABLED?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:`<div class="notice"><span><b>Example race.</b> Names and results below are sample data.</span></div>`):"";
+  const notice=`<div class="notice"><span>Changes are saved in this browser only. Use Save changes on Setup or Furlong to keep updates.</span></div>`;
+  const banner=S.sample&&loaded?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:"";
   const body={track:viewTrack,furlong:viewFurlong,setup:viewSetup,help:viewHelp}[tab]();
-  m.innerHTML=notice+banner+body+`<div class="status"><span id="save">${esc(saveMsg)}</span></div>`;
+  const saveButton=tab==="setup"||tab==="furlong"?`<button id="saveButton" class="btn primary" data-act="save">Save changes</button>`:"";
+  m.innerHTML=notice+banner+body+`<div class="status">${saveButton}<span id="save">${esc(saveMsg)}</span></div>`;
   if(tab==="furlong")updateTotals();
 }
 function viewTrack(embed=false){
@@ -353,14 +355,13 @@ document.addEventListener("click",e=>{
   else act(b.dataset.act);
 });
 function act(a){
-  if(!EDITOR_ENABLED&&a!=="csv")return;
-  if(a==="fresh"){S=blankState();changed();setStatus(saveMsg);tab="setup";render()}
+  if(a==="save")saveChanges();
+  else if(a==="fresh"){S=blankState();changed();setStatus(saveMsg);tab="setup";render()}
   else if(a==="paste"){const seen=new Set(),all=$("paste").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),v=all.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,NE);const dropped=all.length-v.length;S.emps=Array.from({length:NE},(_,i)=>v[i]||"");changed();render();if(dropped>0)empMsg(dropped+" repeated or extra name"+(dropped>1?"s were":" was")+" left out.")}
   else if(a==="reset"){if(!confirmReset){confirmReset=true;render();return}confirmReset=false;S=blankState();changed();render()}
   else if(a==="csv")exportCsv();
 }
 document.addEventListener("input",e=>{
-  if(!EDITOR_ENABLED)return;
   const t=e.target;
   if(t.dataset.num){
     const [tm,k,f]=t.dataset.num.split(",");let v=parseInt(t.value,10);if(isNaN(v)||v<0)v=0;if(v>10)v=10;
@@ -389,7 +390,6 @@ document.addEventListener("input",e=>{
   else if(t.id==="co"){S.client=t.value;changed()}
 });
 document.addEventListener("change",e=>{
-  if(!EDITOR_ENABLED)return;
   const t=e.target;
   if(t.dataset.emp!==undefined){if(t.getAttribute("aria-invalid")){const m=$("empmsg").textContent;t.value="";t.removeAttribute("aria-invalid");t.dispatchEvent(new Event("input",{bubbles:true}));empMsg(m)}return}
   if(t.dataset.role){const [tm,k]=t.dataset.role.split(",").map(Number);S.f[wk].teams[tm][k].r=t.value;changed();return}

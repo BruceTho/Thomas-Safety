@@ -181,7 +181,7 @@ function sampleState(){
   s.client="Example Freight Co.";s.sample=true;return s;
 }
 const EMBED_TRACK=new URLSearchParams(location.search).get("embed")==="track";
-let S=blankState(), tab="track", wk=0, loaded=false, dirty=false, saveMsg="", confirmReset=false;
+let S=blankState(), tab="track", wk=0, loaded=false, saveMsg="", confirmReset=false;
 try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
 
 /* ---------- logic (mirrors the workbook formulas) ---------- */
@@ -197,14 +197,13 @@ function horseName(t){return S.horses[t]||("Team "+(t+1))}
 function usedElsewhere(w){const m={};for(let t=0;t<NT;t++)for(let k=0;k<NS;k++){const n=effName(w,t,k);if(n)m[n]=(m[n]||0)+1}return m}
 
 /* ---------- persistence ---------- */
-function setStatus(m){saveMsg=m;const e=document.getElementById("save");if(e)e.textContent=m;const b=document.getElementById("saveButton");if(b)b.disabled=!dirty}
+function setStatus(m){saveMsg=m;const e=document.getElementById("save");if(e)e.textContent=m}
 function changed(){
   S.sample=false;
-  dirty=true;
-  setStatus("Unsaved changes");
+  saveChanges();
 }
 function saveChanges(){
-  try{localStorage.setItem("tsi-race",JSON.stringify(S));dirty=false;setStatus("Saved in this browser")}
+  try{localStorage.setItem("tsi-race",JSON.stringify(S));setStatus("Saved in this browser")}
   catch(e){setStatus("Could not save in this browser")}
 }
 function adopt(raw){try{const d=JSON.parse(raw);if(d&&d.f&&d.f.length===NF){S=d;return true}}catch(e){}return false}
@@ -236,7 +235,7 @@ function render(){
   const notice=`<div class="notice"><span>Changes are saved in this browser only. Use Save changes on Setup or Furlong to keep updates.</span></div>`;
   const banner=S.sample&&loaded?`<div class="notice"><span><b>Example race.</b> Names and results below are sample data. Clear them to start your own race.</span><button class="btn primary" data-act="fresh">Start my own race</button></div>`:"";
   const body={track:viewTrack,furlong:viewFurlong,setup:viewSetup,help:viewHelp}[tab]();
-  const saveButton=tab==="setup"||tab==="furlong"?`<button id="saveButton" class="btn primary" data-act="save"${dirty?"":" disabled"}>Save changes</button>`:"";
+  const saveButton=tab==="setup"||tab==="furlong"?`<button id="saveButton" class="btn primary" data-act="save">Save changes</button>`:"";
   m.innerHTML=notice+banner+body+`<div class="status">${saveButton}<span id="save">${esc(saveMsg)}</span></div>`;
   if(tab==="furlong")updateTotals();
 }
