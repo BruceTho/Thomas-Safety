@@ -164,7 +164,7 @@ const TABS=[["track","Track"],["furlong","Furlong"],["setup","Setup"],["help","I
 const blankSlot=()=>({n:null,r:null,i:0,c:0});
 function blankState(){
   const f=[];for(let w=0;w<NF;w++){const teams=[];for(let t=0;t<NT;t++){const s=[];for(let k=0;k<NS;k++)s.push(blankSlot());teams.push(s)}f.push({done:false,teams})}
-  return {company:"Thomas Safety Institute, LLC",emps:Array(NE).fill(""),horses:["Team 1","Team 2","Team 3","Team 4","Team 5"],len:15,f,sample:false};
+  return {company:"Thomas Safety Institute, LLC",emps:Array(NE).fill(""),horses:Array(NT).fill(""),len:15,f,sample:false};
 }
 function sampleState(){
   const s=blankState();
@@ -188,9 +188,16 @@ function total(w,t){return S.f[w].teams[t].reduce((a,x)=>a+(+x.i||0)+(+x.c||0),0
 function won(w,t){return S.f[w].done&&total(w,t)===0?1:0}
 function wins(t){let a=0;for(let w=0;w<NF;w++)a+=won(w,t);return a}
 function cum(t){let a=0;for(let w=0;w<NF;w++)if(S.f[w].done)a+=total(w,t);return a}
-function ranks(){if(!S.f.some(x=>x.done))return [0,0,0,0,0];const cs=[0,1,2,3,4].map(cum);return cs.map(x=>1+cs.filter(y=>y<x).length)}
+function ranks(){
+  const result=Array(NT).fill(0);
+  if(!S.f.some(x=>x.done))return result;
+  const active=Array.from({length:NT},(_,t)=>t).filter(teamHasName),scores=active.map(cum);
+  active.forEach((t,i)=>result[t]=1+scores.filter(score=>score<scores[i]).length);
+  return result;
+}
 function msg(w,t){if(w>=4||!S.f[w].done)return "";const tt=total(w,t),j=w%4;return tt===0?GOOD[j]:BAD[j]}
-function horseName(t){return S.horses[t]||("Team "+(t+1))}
+function horseName(t){return String(S.horses[t]||"").trim()||("Team "+(t+1))}
+function teamHasName(t){return String(S.horses[t]||"").trim()!==""}
 function usedElsewhere(w){const m={};for(let t=0;t<NT;t++)for(let k=0;k<NS;k++){const n=effName(w,t,k);if(n)m[n]=(m[n]||0)+1}return m}
 
 /* ---------- persistence ---------- */
@@ -203,7 +210,7 @@ function saveChanges(){
   try{localStorage.setItem("tsi-race",JSON.stringify(S));setStatus("Saved in this browser")}
   catch(e){setStatus("Could not save in this browser")}
 }
-function adopt(raw){try{const d=JSON.parse(raw);if(d&&d.f&&d.f.length===NF){S=d;return true}}catch(e){}return false}
+function adopt(raw){try{const d=JSON.parse(raw);if(d&&d.f&&d.f.length===NF){if(Array.isArray(d.horses))d.horses=d.horses.map((name,i)=>name==="Team "+(i+1)?"":name);S=d;return true}}catch(e){}return false}
 function boot(){
   render();
   let got=false,storageError=false;
@@ -239,6 +246,7 @@ function render(){
 function viewTrack(embed=false){
   const r=ranks(), len=S.len;const official=S.f.slice(0,len).every(x=>x.done);
   const trackWeeks=embed?len:NF;
+  const activeTeams=Array.from({length:NT},(_,t)=>t).filter(teamHasName);
   const horseAssets=`<svg class="track-assets" aria-hidden="true" focusable="false" width="0" height="0"><defs>
     <filter id="track-horse-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.234 -.787 -.079 0 1.05"/></filter>
     <mask id="track-horse-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" style="mask-type:luminance">
@@ -250,10 +258,10 @@ function viewTrack(embed=false){
     </symbol>
   </defs></svg>`;
   const groups=[[1,"Win · 1st"],[2,"Place · 2nd"],[3,"Show · 3rd"]].map(([n,l])=>{
-    const nm=[0,1,2,3,4].filter(t=>r[t]===n).map(horseName);
+    const nm=activeTeams.filter(t=>r[t]===n).map(horseName);
     return `<div class="medal ${n===1?"first":""}"><b>${l}</b><span>${nm.length?esc(nm.join(" / ")):"<span class='muted'>—</span>"}</span></div>`}).join("");
   let rows="";
-  const order=[0,1,2,3,4];
+  const order=activeTeams;
   for(const t of order){
     let cells="";
     for(let w=0;w<trackWeeks;w++){
@@ -322,7 +330,7 @@ function viewSetup(){
   <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Paste a list of names</summary>
   <div style="margin-top:8px"><textarea id="paste" placeholder="One name per line"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="paste">Replace list with pasted names</button></div></div></details></section>
   <div style="display:grid;gap:20px;align-content:start">
-  <section class="panel"><h2>Horse names</h2><p class="hint">Teams pick their own name. Shown on every furlong and on the Track.</p><div class="horses">${horses}</div></section>
+  <section class="panel"><h2>Horse names</h2><p class="hint">Teams pick their own name. Only named teams appear on the Track.</p><div class="horses">${horses}</div></section>
   <section class="panel"><h2>Race</h2>
   <label class="field"><span>Company name</span><input id="co" value="${esc(S.client||"")}" maxlength="60" placeholder="Company name" autocomplete="off"></label>
   <label class="field"><span>Furlongs (weeks) in this race</span><select id="len" style="padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--surface)">${Array.from({length:12},(_,i)=>i+4).map(n=>`<option${n===S.len?" selected":""}>${n}</option>`).join("")}</select></label>
