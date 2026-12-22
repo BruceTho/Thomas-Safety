@@ -55,6 +55,8 @@
   .game-content .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
   .hero .conference-photo{display:block;width:100%;height:auto;margin:0;border-radius:16px}
   .hero .bubble-label,#problem .bubble-label,.training-header .bubble-label,#about .bubble-label,#hr-game .bubble-label,#contact .bubble-label{display:inline-block;width:fit-content;max-width:100%;margin:0 0 16px;padding:8px 14px;border-radius:999px;background:var(--blue);color:#fff;font-size:1.05rem;font-weight:800;letter-spacing:.08em;line-height:1.2}
+  .hero-intro-row{display:contents}
+  .hero-company-logo{display:none}
   .training-header .bubble-label{display:table}
   .hero h1{width:100%;font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin:0 0 16px;max-width:760px;letter-spacing:-.01em}
   .hero p{width:100%;color:var(--muted);font-size:1.15rem;max-width:620px;margin:0 0 24px}
@@ -109,7 +111,7 @@
   @media (max-width:760px){
     .nav{height:auto;flex-wrap:nowrap;justify-content:space-between;gap:4px;padding:12px}
     .nav > a[aria-label]{display:block;flex:0 0 auto}
-    .nav > a[aria-label] img{height:44px;width:auto}
+    .nav > a[aria-label] img{height:52px;width:auto}
     .nav ul{display:flex;flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-end;gap:4px;min-width:0}
     .nav ul a{display:inline-block;padding:6px 4px;border-radius:8px;background:var(--red);color:#fff;font-size:.75rem;font-weight:700;white-space:nowrap}
     .nav > .btn{padding:6px 4px;font-size:.75rem;color:#fff;white-space:nowrap;flex-shrink:0}
@@ -122,9 +124,12 @@
     .hero{padding:72px 0 56px}
     .hero-showcase{grid-template-columns:1fr;gap:24px}
     .hero-copy{grid-template-columns:1fr;padding-bottom:24px;border-bottom:1px solid rgba(163,172,187,.4)}
+    .hero-intro-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+    .hero-intro-row .bubble-label{width:fit-content;margin:0}
+    .hero-company-logo{display:block;width:clamp(72px,20vw,120px);height:auto;flex:0 0 auto;margin-left:auto}
   }
   @media (max-width:400px){
-    .nav > a[aria-label] img{height:34px}
+    .nav > a[aria-label] img{height:38px}
     .nav ul{gap:2px}
     .nav ul a,.nav > .btn{padding:4px 2px;font-size:.65rem}
   }
@@ -151,7 +156,10 @@
         <div class="hero-showcase">
           <div class="hero-copy">
             <div class="hero-copy-content">
-              <p class="bubble-label">IN-PERSON DRIVER COACHING</p>
+              <div class="hero-intro-row">
+                <p class="bubble-label">IN-PERSON DRIVER COACHING</p>
+                <img class="hero-company-logo" src="Images/thomas-safety-logo.png" alt="Thomas Safety Institute, LLC">
+              </div>
               <h1>Every driver returns home the same way they left.</h1>
               <p>In-Person training built on 25+ years training drivers. Your crews learn the four pillars of driving that prevent the most costly incidents, in one 30-minute safety meeting.</p>
               <div class="actions">
