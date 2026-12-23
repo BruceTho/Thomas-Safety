@@ -319,7 +319,7 @@ function viewSetup(){
   const emps=S.emps.map((e,i)=>`<label><span>${i+1}</span><input data-emp="${i}" value="${esc(e)}" maxlength="40" aria-label="Employee ${i+1}"></label>`).join("");
   const horses=S.horses.map((h,i)=>`<label><span><i style="background:${COLORS[i]}"></i>Team ${i+1}</span><input data-horse="${i}" value="${esc(h)}" maxlength="40" aria-label="Horse name, team ${i+1}"></label>`).join("");
   return `<div class="two"><section class="panel"><h2>Employee list</h2>
-  <p class="hint">Up to 50 names. These fill the drop-downs on every furlong. Renaming someone here updates their name wherever they appear.</p>
+  <p class="hint">Enter employee names here. You can also paste a list of names using the option below. These fill the drop-downs on every furlong. Renaming someone here updates their name wherever they appear.</p>
   <p id="empmsg" class="hint" role="alert" style="color:var(--bad);min-height:1.4em;margin:8px 0 0"></p>
   <div class="emps">${emps}</div>
   <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Paste a list of names</summary>
