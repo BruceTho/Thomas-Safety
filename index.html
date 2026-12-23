@@ -104,6 +104,9 @@
   #contact .contact-icon{width:28px;color:var(--blue);font-size:1.5rem;text-align:center}
   #contact form{width:100%;max-width:none}
   #contact input,#contact textarea,#contact select{background:#252c38;border:1px solid #3b4658;border-radius:8px;padding:12px 14px;color:var(--text);font:inherit}
+  #contact .interest-options{display:grid;gap:8px}
+  #contact .interest-options label{display:flex;align-items:center;gap:10px;font-weight:400}
+  #contact .interest-options input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--blue);flex:0 0 auto}
   input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
   textarea{min-height:130px;resize:vertical}
   #formNote{color:var(--muted);margin:0;min-height:1.5em}
@@ -288,7 +291,7 @@
     <div class="wrap">
       <p class="eyebrow bubble-label">Contact</p>
       <h2>Request information</h2>
-      <p class="lead">Tell me a little about your interest and/or needs and I'll follow up shortly.</p>
+      <p class="lead">Tell me a little about your company on the form below and I'll get back to you shortly.</p>
       <div class="contact-layout">
         <div class="contact-details">
           <a href="mailto:brucet@tsisafety.com"><span class="contact-icon" aria-hidden="true">&#9993;</span>brucet@tsisafety.com</a>
@@ -296,7 +299,13 @@
         </div>
         <form id="contactForm">
           <label>Name <input name="name" required autocomplete="name"></label>
+          <label>Company <input name="company" autocomplete="organization"></label>
           <label>Email <input name="email" type="email" required autocomplete="email"></label>
+          <label>Phone <input name="phone" type="tel" autocomplete="tel"></label>
+          <div class="interest-options" role="group" aria-label="Training interests">
+            <label><input type="checkbox" name="interests" value="Interested in a 30-Minute Training Session">Interested in a 30-Minute Training Session</label>
+            <label><input type="checkbox" name="interests" value="Interested in the Horse Race Game">Interested in the Horse Race Game</label>
+          </div>
           <label>Number of drivers
             <select name="driverCount" required>
               <option value="" disabled selected>Select a range</option>
@@ -332,13 +341,20 @@
 
     const form = e.currentTarget;
     const name = form.elements.name.value.trim();
+    const company = form.elements.company.value.trim();
     const email = form.elements.email.value.trim();
+    const phone = form.elements.phone.value.trim();
     const driverCount = form.elements.driverCount.value;
+    const interests = Array.from(form.querySelectorAll('input[name="interests"]:checked'))
+      .map(function(input){ return input.value; });
     const message = form.elements.message.value.trim();
     const subject = encodeURIComponent('Website inquiry from ' + name);
     const body = encodeURIComponent(
       'Name: ' + name + '\n' +
+      'Company: ' + company + '\n' +
       'Email: ' + email + '\n' +
+      'Phone: ' + phone + '\n' +
+      'Interests: ' + (interests.length ? interests.join(', ') : 'None selected') + '\n' +
       'Number of drivers: ' + driverCount + '\n\n' +
       'Message:\n' + message
     );
